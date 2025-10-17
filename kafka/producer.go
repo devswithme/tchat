@@ -14,13 +14,7 @@ type producer struct {
 	topic  string
 }
 
-func NewProducer(addrs []string, topic string, config *sarama.Config) Producer {
-	client, err := sarama.NewSyncProducer(addrs, config)
-
-	if err != nil {
-		panic(err)
-	}
-
+func NewProducer(client sarama.SyncProducer, topic string) Producer {
 	return &producer{
 		client: client,
 		topic:  topic,

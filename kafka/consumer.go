@@ -12,13 +12,7 @@ type consumer struct {
 	topic  string
 }
 
-func NewConsumer(addrs []string, topic string, config *sarama.Config) Consumer {
-	client, err := sarama.NewConsumer(addrs, config)
-
-	if err != nil {
-		panic(err)
-	}
-
+func NewConsumer(client sarama.Consumer, topic string) Consumer {
 	return &consumer{
 		client: client,
 		topic:  topic,

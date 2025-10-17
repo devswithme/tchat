@@ -7,6 +7,8 @@ import (
 	"strings"
 	"tchat/kafka"
 	"time"
+
+	"github.com/IBM/sarama"
 )
 
 func main() {
@@ -20,13 +22,26 @@ func main() {
 	fmt.Printf("👤 Username: %s\n", username)
 	fmt.Println("Ketik pesan (Ctrl+C untuk keluar):")
 
-	producer := kafka.NewProducer(kafka.Addrs, kafka.Topic, kafka.Config())
-	consumer := kafka.NewConsumer(kafka.Addrs, kafka.Topic, kafka.Config())
+	producer_client, err := sarama.NewSyncProducer(kafka.Addrs, kafka.Config())
+
+	if err != nil {
+		panic(err)
+	}
+
+	consumer_client, err := sarama.NewConsumer(kafka.Addrs, kafka.Config())
+
+	if err != nil {
+		panic(err)
+	}
+
+	producer := kafka.NewProducer(producer_client, kafka.Topic)
+	consumer := kafka.NewConsumer(consumer_client, kafka.Topic)
 
 	go consumer.Start(func(message string) {
 		fmt.Println(message)
 	})
 
+	defer producer.Close()
 	defer consumer.Close()
 
 	reader := bufio.NewReader(os.Stdin)
